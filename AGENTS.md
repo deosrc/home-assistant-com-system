@@ -595,13 +595,8 @@ zipping, it sets `version` in the zip's `manifest.json` from the release tag
 (a leading `v` is stripped), so the committed `manifest.json` version is only
 a placeholder and need not be bumped. The release flow has not run yet.
 
-`sync-issue-labels.yml` is not a check. When a pull request is opened or
-reopened (`pull_request_target`, never checks out PR code), it copies the
-labels of the issues the PR links to (closing keywords or the Development
-sidebar) onto the PR.
-
 `.github/release.yml` configures GitHub's auto-generated release notes. It
 groups PRs by label (`breaking-change`, `enhancement`, `bug`,
 `documentation`, `dependencies`, everything else last) and skips PRs
-labelled `ignore-for-release` and bot authors. The label sync workflow is
-what puts the issue labels on PRs.
+labelled `ignore-for-release` and bot authors. Nothing copies issue labels
+to PRs, so add them to each PR by hand.
