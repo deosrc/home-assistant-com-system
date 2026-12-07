@@ -7,7 +7,13 @@
       },
       "confirm": {
         "title": "Add a receiver",
-        "description": "Add {name} ({type}) as a Com System receiver? It starts enabled. Choose Ignore to stop it being offered."
+        "description": "Add {name} ({type}) as a Com System receiver? It starts enabled. Choose Ignore to stop it being offered.",
+        "data": {
+          "device_use": "Device use"
+        },
+        "data_description": {
+          "device_use": "Personal devices are reached through their person. Shared devices (such as a wall tablet) are never reached by a person, only by area or by name. You can change this later."
+        }
       },
       "reconfigure": {
         "title": "Rename receiver",
@@ -38,13 +44,15 @@
       },
       "receiver": {
         "title": "Receiver options",
-        "description": "Choose the people this receiver relates to (if the receiver type uses them) and the conditions a notification must meet to be delivered to it. Its area is the area of its device. See the conditions documentation for the variables conditions can use.",
+        "description": "Choose how a mobile app device is used (if the receiver is a mobile app), the people this receiver relates to (if the receiver type uses them) and the conditions a notification must meet to be delivered to it. Its area is the area of its device. See the conditions documentation for the variables conditions can use.",
         "data": {
           "people": "People",
-          "conditions": "Conditions"
+          "conditions": "Conditions",
+          "device_use": "Device use"
         },
         "data_description": {
-          "conditions": "All conditions must pass. A condition that errors skips the receiver. Leave empty to always deliver."
+          "conditions": "All conditions must pass. A condition that errors skips the receiver. Leave empty to always deliver.",
+          "device_use": "Personal devices are reached through their person. Shared devices (such as a wall tablet) are never reached by a person, only by area or by name."
         }
       }
     }
@@ -53,15 +61,6 @@
     "switch": {
       "enabled": {
         "name": "Notifications Enabled"
-      }
-    },
-    "select": {
-      "audience": {
-        "name": "Device use",
-        "state": {
-          "personal": "Personal",
-          "shared": "Shared"
-        }
       }
     }
   },
@@ -200,6 +199,14 @@
           "name": "Tag",
           "description": "The tag of the notification. Give this or a notification ID."
         }
+      }
+    }
+  },
+  "selector": {
+    "device_use": {
+      "options": {
+        "personal": "Personal",
+        "shared": "Shared"
       }
     }
   }

@@ -17,7 +17,10 @@ from homeassistant.helpers import selector
 
 from .conditions import RawConditionSelector
 from .const import (
+    AUDIENCE_PERSONAL,
+    AUDIENCES,
     CONF_CONDITIONS,
+    CONF_DEVICE_USE,
     CONF_DISCOVERY_TYPE,
     CONF_ENTRY_TYPE,
     CONF_HISTORY_MAX_AGE_DAYS,
@@ -33,9 +36,23 @@ from .const import (
     ENTRY_TYPE_RECEIVER,
     RECEIVER_ENTRY_TYPES,
     RECEIVER_TYPE_CUSTOM,
+    RECEIVER_TYPE_MOBILE_APP,
 )
 from .detection import discovery_unique_id
+from .mobile_app import audience_of, default_audience
+from .receiver import Receiver
 from .receiver_type import get_receiver_type
+
+
+def _device_use_selector() -> selector.SelectSelector:
+    """Return the personal/shared choice of a mobile app receiver."""
+    return selector.SelectSelector(
+        selector.SelectSelectorConfig(
+            options=list(AUDIENCES),
+            translation_key=CONF_DEVICE_USE,
+            mode=selector.SelectSelectorMode.DROPDOWN,
+        )
+    )
 
 
 class ComSystemConfigFlow(ConfigFlow, domain=DOMAIN):
@@ -98,14 +115,40 @@ class ComSystemConfigFlow(ConfigFlow, domain=DOMAIN):
     async def async_step_confirm(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        """Confirm adding the discovered receiver (new receivers are enabled)."""
+        """Confirm adding the discovered receiver (new receivers are enabled).
+
+        A mobile app receiver also asks how the device is used.
+        """
+        is_mobile_app = self._discovered[CONF_RECEIVER_TYPE] == RECEIVER_TYPE_MOBILE_APP
         if user_input is not None:
-            return self.async_create_entry(
-                title=self._discovered[CONF_NAME], data=self._discovered
+            options = (
+                {CONF_DEVICE_USE: user_input[CONF_DEVICE_USE]} if is_mobile_app else {}
             )
-        self._set_confirm_only()
+            return self.async_create_entry(
+                title=self._discovered[CONF_NAME],
+                data=self._discovered,
+                options=options,
+            )
+        if not is_mobile_app:
+            self._set_confirm_only()
+            return self.async_show_form(
+                step_id="confirm",
+                description_placeholders=self.context["title_placeholders"],
+            )
+        default = default_audience(
+            self.hass,
+            Receiver(
+                entry_id="",
+                type_id=RECEIVER_TYPE_MOBILE_APP,
+                name=self._discovered[CONF_NAME],
+                source_id=self._discovered[CONF_SOURCE_ID],
+            ),
+        )
         return self.async_show_form(
             step_id="confirm",
+            data_schema=vol.Schema(
+                {vol.Required(CONF_DEVICE_USE, default=default): _device_use_selector()}
+            ),
             description_placeholders=self.context["title_placeholders"],
         )
 
@@ -189,6 +232,13 @@ class ComSystemOptionsFlow(OptionsFlow):
             fields[vol.Optional(CONF_PEOPLE)] = selector.EntitySelector(
                 selector.EntitySelectorConfig(domain="person", multiple=True)
             )
+        if (
+            receiver_type is not None
+            and receiver_type.type_id == RECEIVER_TYPE_MOBILE_APP
+        ):
+            fields[vol.Required(CONF_DEVICE_USE, default=AUDIENCE_PERSONAL)] = (
+                _device_use_selector()
+            )
         fields[vol.Optional(CONF_CONDITIONS)] = RawConditionSelector()
         if user_input is not None:
             # A field the form offered and the user cleared is removed; other
@@ -199,10 +249,16 @@ class ComSystemOptionsFlow(OptionsFlow):
             }
             return self.async_create_entry(data={**kept, **user_input})
 
+        suggested = dict(options)
+        if any(str(f) == CONF_DEVICE_USE for f in fields):
+            # Show the effective value when the option has not been set.
+            suggested[CONF_DEVICE_USE] = audience_of(
+                self.hass, Receiver.from_entry(self.config_entry)
+            )
         return self.async_show_form(
             step_id="receiver",
             data_schema=self.add_suggested_values_to_schema(
-                vol.Schema(fields), options
+                vol.Schema(fields), suggested
             ),
         )
 

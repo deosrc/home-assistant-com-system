@@ -1,4 +1,4 @@
-"""Mobile app receivers: the person link, personal/shared and delivery."""
+"""Mobile app receivers: the person link, device use and delivery."""
 
 from __future__ import annotations
 
@@ -13,13 +13,15 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import Event, HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers import restore_state
 from homeassistant.util import dt as dt_util
 from homeassistant.util import slugify
 
 from .const import (
     AUDIENCE_PERSONAL,
     AUDIENCE_SHARED,
-    DATA_ENTITIES,
+    AUDIENCES,
+    CONF_DEVICE_USE,
     DATA_HISTORY,
     DATA_REGISTRY,
     DOMAIN,
@@ -121,18 +123,39 @@ def linked_person(hass: HomeAssistant, receiver: Receiver) -> str | None:
 def audience_of(hass: HomeAssistant, receiver: Receiver) -> str:
     """Return the receiver's personal/shared setting.
 
-    It is the state of the select entity. Before that exists (or while the
-    receiver is not loaded) it is inferred from the person link.
+    It is the receiver's ``device_use`` option. When unset it is inferred
+    from the person link.
     """
-    select = (
-        hass.data[DOMAIN][DATA_ENTITIES].get(receiver.entry_id, {}).get(AUDIENCE_KEY)
-    )
-    if select is not None and select.current_option in (
-        AUDIENCE_PERSONAL,
-        AUDIENCE_SHARED,
-    ):
-        return select.current_option
+    entry = hass.config_entries.async_get_entry(receiver.entry_id)
+    value = entry.options.get(CONF_DEVICE_USE) if entry else None
+    if value in AUDIENCES:
+        return value
     return default_audience(hass, receiver)
+
+
+@callback
+def async_migrate_device_use_select(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    """Move the old Device use select entity into the ``device_use`` option.
+
+    The setting used to be a select entity. Carry its last state over (if no
+    option is set) and remove the entity.
+    """
+    registry = er.async_get(hass)
+    entity_id = registry.async_get_entity_id(
+        "select", DOMAIN, f"{entry.entry_id}_{AUDIENCE_KEY}"
+    )
+    if entity_id is None:
+        return
+    state = restore_state.async_get(hass).last_states.get(entity_id)
+    if (
+        CONF_DEVICE_USE not in entry.options
+        and state is not None
+        and state.state.state in AUDIENCES
+    ):
+        hass.config_entries.async_update_entry(
+            entry, options={**entry.options, CONF_DEVICE_USE: state.state.state}
+        )
+    registry.async_remove(entity_id)
 
 
 def default_audience(hass: HomeAssistant, receiver: Receiver) -> str:

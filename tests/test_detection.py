@@ -157,8 +157,12 @@ async def test_confirm_creates_enabled_receiver(hass: HomeAssistant) -> None:
     flow = _flows(hass)["mobile_app_abc"]
     assert flow["step_id"] == "confirm"
 
-    result = await hass.config_entries.flow.async_configure(flow["flow_id"], {})
+    # The mobile app asks for the device use.
+    result = await hass.config_entries.flow.async_configure(
+        flow["flow_id"], {"device_use": "personal"}
+    )
     assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["options"] == {"device_use": "personal"}
     assert result["title"] == "Pixel"
     assert result["data"] == {
         CONF_ENTRY_TYPE: ENTRY_TYPE_RECEIVER,

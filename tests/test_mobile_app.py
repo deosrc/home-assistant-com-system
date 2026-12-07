@@ -4,6 +4,7 @@ import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.com_system.const import (
+    CONF_DEVICE_USE,
     CONF_ENTRY_TYPE,
     CONF_NAME,
     CONF_PEOPLE,
@@ -14,13 +15,12 @@ from custom_components.com_system.const import (
     ENTRY_TYPE_RECEIVER,
     RECEIVER_TYPE_MOBILE_APP,
 )
-from custom_components.com_system.mobile_app import linked_person
-from homeassistant.core import HomeAssistant, ServiceCall
+from custom_components.com_system.mobile_app import audience_of, linked_person
+from homeassistant.core import HomeAssistant, ServiceCall, State
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from homeassistant.setup import async_setup_component
 
-SELECT = "select.pixel_device_use"
 USER = "user-1"
 
 
@@ -74,6 +74,18 @@ async def _receiver(hass: HomeAssistant, **options) -> MockConfigEntry:
     return entry
 
 
+async def _set_use(hass: HomeAssistant, entry: MockConfigEntry, use: str) -> None:
+    hass.config_entries.async_update_entry(
+        entry, options={**entry.options, CONF_DEVICE_USE: use}
+    )
+    await hass.async_block_till_done()
+
+
+def _use(hass: HomeAssistant, entry: MockConfigEntry) -> str:
+    receiver = _registry(hass).get(entry.entry_id)
+    return audience_of(hass, receiver)
+
+
 def _registry(hass: HomeAssistant):
     return hass.data[DOMAIN]["registry"]
 
@@ -91,7 +103,7 @@ async def test_person_from_registering_user(hass: HomeAssistant) -> None:
     hass.states.async_set("person.alice", "home", {"user_id": USER})
     entry = await _receiver(hass)
     assert _people(hass, entry) == ("person.alice",)
-    assert hass.states.get(SELECT).state == "personal"
+    assert _use(hass, entry) == "personal"
 
 
 async def test_person_from_device_tracker(hass: HomeAssistant) -> None:
@@ -121,7 +133,7 @@ async def test_no_person_is_shared_by_default(hass: HomeAssistant) -> None:
     await _setup_hub(hass)
     _phone(hass)
     entry = await _receiver(hass)
-    assert hass.states.get(SELECT).state == "shared"
+    assert _use(hass, entry) == "shared"
     assert _people(hass, entry) == ()
     assert linked_person(hass, _registry(hass).get(entry.entry_id)) is None
 
@@ -132,19 +144,9 @@ async def test_shared_hides_person_and_personal_restores(hass: HomeAssistant) ->
     _phone(hass)
     hass.states.async_set("person.alice", "home", {"user_id": USER})
     entry = await _receiver(hass)
-    await hass.services.async_call(
-        "select",
-        "select_option",
-        {"entity_id": SELECT, "option": "shared"},
-        blocking=True,
-    )
+    await _set_use(hass, entry, "shared")
     assert _people(hass, entry) == ()
-    await hass.services.async_call(
-        "select",
-        "select_option",
-        {"entity_id": SELECT, "option": "personal"},
-        blocking=True,
-    )
+    await _set_use(hass, entry, "personal")
     assert _people(hass, entry) == ("person.alice",)
 
 
@@ -168,34 +170,67 @@ async def test_options_flow_has_no_people_field(hass: HomeAssistant) -> None:
     assert "conditions" in result["data_schema"].schema
 
 
-async def test_audience_is_restored(hass: HomeAssistant) -> None:
-    """The choice survives a reload."""
+async def test_device_use_option_overrides_default(hass: HomeAssistant) -> None:
+    """The option wins over the inferred default and survives a reload."""
+    await _setup_hub(hass)
+    _phone(hass)
+    hass.states.async_set("person.alice", "home", {"user_id": USER})
+    entry = await _receiver(hass, **{CONF_DEVICE_USE: "shared"})
+    assert _use(hass, entry) == "shared"
+    await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+    assert _use(hass, entry) == "shared"
+    assert hass.states.async_entity_ids("select") == []
+
+
+async def test_options_flow_sets_device_use(hass: HomeAssistant) -> None:
+    """The options form offers Device use, showing the inferred value."""
     await _setup_hub(hass)
     _phone(hass)
     hass.states.async_set("person.alice", "home", {"user_id": USER})
     entry = await _receiver(hass)
-    await hass.services.async_call(
-        "select",
-        "select_option",
-        {"entity_id": SELECT, "option": "shared"},
-        blocking=True,
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    key = next(k for k in result["data_schema"].schema if k == CONF_DEVICE_USE)
+    assert key.description["suggested_value"] == "personal"
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], {CONF_DEVICE_USE: "shared"}
     )
-    await hass.config_entries.async_reload(entry.entry_id)
     await hass.async_block_till_done()
-    assert hass.states.get(SELECT).state == "shared"
+    assert entry.options[CONF_DEVICE_USE] == "shared"
+    assert _use(hass, entry) == "shared"
 
 
-async def test_other_types_have_no_select(hass: HomeAssistant) -> None:
-    """Only mobile app receivers get the select."""
+async def test_old_select_is_migrated(hass: HomeAssistant) -> None:
+    """The former Device use select is removed and its choice kept."""
+    from pytest_homeassistant_custom_component.common import mock_restore_cache
+
     await _setup_hub(hass)
+    _phone(hass)
+    hass.states.async_set("person.alice", "home", {"user_id": USER})
     entry = MockConfigEntry(
         domain=DOMAIN,
-        data={CONF_ENTRY_TYPE: "custom_receiver", CONF_NAME: "Office"},
+        title="Pixel",
+        data={
+            CONF_ENTRY_TYPE: ENTRY_TYPE_RECEIVER,
+            CONF_RECEIVER_TYPE: RECEIVER_TYPE_MOBILE_APP,
+            CONF_SOURCE_ID: "abc",
+            CONF_NAME: "Pixel",
+        },
     )
     entry.add_to_hass(hass)
+    reg = er.async_get(hass)
+    reg.async_get_or_create(
+        "select",
+        DOMAIN,
+        f"{entry.entry_id}_audience",
+        suggested_object_id="pixel_device_use",
+        config_entry=entry,
+    )
+    mock_restore_cache(hass, [State("select.pixel_device_use", "shared")])
     await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
-    assert hass.states.async_entity_ids("select") == []
+    assert reg.async_get("select.pixel_device_use") is None
+    assert entry.options[CONF_DEVICE_USE] == "shared"
 
 
 async def test_delivery_calls_device_action(hass: HomeAssistant) -> None:
@@ -237,18 +272,13 @@ async def test_notify_by_person_reaches_personal_only(hass: HomeAssistant) -> No
     hass.states.async_set("person.alice", "home", {"user_id": USER})
     calls: list[ServiceCall] = []
     hass.services.async_register("notify", "mobile_app_pixel", calls.append)
-    await _receiver(hass)
+    entry = await _receiver(hass)
     data = {"message": "Hi", "people": ["person.alice"]}
     await hass.services.async_call(
         "notify", "com_system", data, blocking=True, return_response=True
     )
     assert len(calls) == 1
-    await hass.services.async_call(
-        "select",
-        "select_option",
-        {"entity_id": SELECT, "option": "shared"},
-        blocking=True,
-    )
+    await _set_use(hass, entry, "shared")
     response = await hass.services.async_call(
         "notify", "com_system", data, blocking=True, return_response=True
     )

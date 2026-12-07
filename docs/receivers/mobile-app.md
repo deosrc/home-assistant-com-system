@@ -139,23 +139,17 @@ device tracker.
 
 ## Personal or shared
 
-Each mobile app receiver has a **Device use** select entity (a
-configuration entity) on its device, with two options:
+Each mobile app receiver has a **Device use** option, with two choices:
 
 - **Personal**: the device is reached when its person is targeted.
 - **Shared** (for example a wall tablet): the device has no person, so it is
   never reached by a person target. It is still reached by area or by naming
   it.
 
-A new receiver starts as personal when a person is linked and as shared
-when not. The choice is kept across restarts. Change it on the
-device page (under Configuration) or with the `select.select_option`
-action:
-
-```yaml
-action: select.select_option
-target:
-  entity_id: select.pixel_device_use
-data:
-  option: shared
-```
+You are asked when you add the receiver; the choice starts as personal when
+a person is linked and shared when not. Choose **Configure** on the receiver
+to change it later. It is
+an option rather than an entity because it is configuration, and changing it
+from an automation could leave a person target and area target out of step.
+Earlier versions had a Device use select entity; its setting is carried over
+and the entity is removed.

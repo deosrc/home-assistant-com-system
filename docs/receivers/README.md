@@ -78,9 +78,7 @@ it, change the area of the device.
 
 ## Receiver entities
 
-Each receiver has a device with two entities. Mobile app receivers have a
-third, [Device use](mobile-app.md#personal-or-shared), also a configuration
-entity.
+Each receiver has a device with two entities.
 
 - **Notifications Enabled** (`switch`, a configuration entity): on means
   the receiver is enabled, off means it is disabled. New receivers are

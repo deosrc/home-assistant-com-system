@@ -64,8 +64,9 @@ CONF_DISCOVERY_TYPE = "receiver_type"
 DETECTION_INTERVAL_SECONDS = 3600
 DETECTION_DEBOUNCE_SECONDS = 5
 
-# The personal/shared setting of a mobile app receiver, the options of its
-# select entity.
+# The personal/shared setting of a mobile app receiver: the values of its
+# ``device_use`` option.
+CONF_DEVICE_USE = "device_use"
 AUDIENCE_PERSONAL = "personal"
 AUDIENCE_SHARED = "shared"
 AUDIENCES = (AUDIENCE_PERSONAL, AUDIENCE_SHARED)

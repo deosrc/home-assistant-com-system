@@ -37,7 +37,10 @@ from .const import (
 )
 from .detection import ReceiverDetector
 from .history import NotificationHistory
-from .mobile_app import async_setup_action_responses
+from .mobile_app import (
+    async_migrate_device_use_select,
+    async_setup_action_responses,
+)
 from .notify import async_register_notify_action
 from .panel import async_register_panel
 from .registry import ReceiverRegistry
@@ -47,7 +50,7 @@ type ComSystemConfigEntry = ConfigEntry[ReceiverDetector]
 
 _LOGGER = logging.getLogger(__name__)
 
-PLATFORMS = [Platform.SWITCH, Platform.SELECT]
+PLATFORMS = [Platform.SWITCH]
 
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
@@ -97,6 +100,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ComSystemConfigEntry) ->
         return True
     # Do not forward to the notification_receiver platform: it is not an
     # integration, so forwarding fails. Hand the entry to the component.
+    async_migrate_device_use_select(hass, entry)
     await hass.data[DOMAIN][DATA_COMPONENT].async_setup_entry(entry)
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     # Editing a receiver reloads only that receiver.
