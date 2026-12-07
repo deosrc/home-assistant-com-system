@@ -21,10 +21,11 @@ it can do anything Home Assistant can.
 
 The whole notification is passed in the `notification` field, as a mapping:
 `message` (see [message types](../content.md#message-types); `messages` has
-every type given) and, when given, `title`, `priority` and `image`. `data` is
-the block keyed `custom` in the action's `data`, if there is one (the other
-types' blocks are not passed). Fields added to the action later are passed the
-same way, so a script should read what it needs and ignore the rest. See
+every type given) and, when given, `title`, `priority` and `image`.
+
+`data` is the block keyed `custom` in the action's `data`, if there is one (the
+other types' blocks are not passed). Fields added to the action later are passed
+the same way, so a script should read what it needs and ignore the rest. See
 [content](../content.md).
 
 ## Other information
@@ -59,7 +60,7 @@ once an hour. Choose **Add** on the discovery to create the receiver, or
 ### Checking a script
 
 If a script you expected is not offered, use **Check a script** on the
-panel's Receivers view. Choose the script and Com System reports:
+Receivers view. Choose the script and Com System reports:
 
 - whether the script exists;
 - whether it has a `notification` field using the object selector and no
