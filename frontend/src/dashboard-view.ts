@@ -1,16 +1,20 @@
 import { LitElement, css, html } from "lit";
 import { ComSystemApi, errorMessage } from "./api";
+import { filtersToQuery, NO_FILTERS } from "./history-filters";
 import { sharedStyles } from "./styles";
 import type { DashboardData, HomeAssistant } from "./types";
 
 /** Receiver counts and state. */
 export class ComSystemDashboard extends LitElement {
   declare hass: HomeAssistant;
+  /** The panel's URL path, for links to its other pages. */
+  declare prefix: string;
   declare private data?: DashboardData;
   declare private error?: string;
 
   static properties = {
     hass: { attribute: false },
+    prefix: { attribute: false },
     data: { state: true },
     error: { state: true },
   };
@@ -28,6 +32,14 @@ export class ComSystemDashboard extends LitElement {
         display: block;
         margin-bottom: 16px;
       }
+      a.card {
+        color: inherit;
+        text-decoration: none;
+      }
+      a.card:hover,
+      a.card:focus-visible {
+        border-color: var(--primary-color);
+      }
       .value {
         font-size: 2rem;
         font-weight: 500;
@@ -41,6 +53,39 @@ export class ComSystemDashboard extends LitElement {
   ];
 
   private lastSignature?: string;
+
+  constructor() {
+    super();
+    this.prefix = "/com-system";
+  }
+
+  private navigate(ev: MouseEvent, url: string): void {
+    // Leave modified clicks to the browser, such as to open a new tab.
+    if (ev.ctrlKey || ev.metaKey || ev.shiftKey || ev.altKey) return;
+    ev.preventDefault();
+    history.pushState(null, "", url);
+    // Home Assistant listens for this to update the panel's route.
+    window.dispatchEvent(new CustomEvent("location-changed"));
+  }
+
+  private renderTile(
+    label: string,
+    value: string | number,
+    title?: string,
+    url?: string,
+  ) {
+    const content = html`<div class="value">${this.renderValue(value)}</div>
+      <div class="muted">${label}</div>`;
+    return url
+      ? html`<a
+          class="card"
+          href=${url}
+          title=${title ?? ""}
+          @click=${(ev: MouseEvent) => this.navigate(ev, url)}
+          >${content}</a
+        >`
+      : html`<div class="card" title=${title ?? ""}>${content}</div>`;
+  }
 
   protected updated(): void {
     if (!this.hass) return;
@@ -88,7 +133,12 @@ export class ComSystemDashboard extends LitElement {
     const rateWarning = h.rate === null && h.rate_unit === "hour";
     const rate =
       h.rate === null ? "–" : `${Math.round(h.rate * 10) / 10}/${h.rate_unit}`;
-    const tiles: [string, string | number, string?][] = [
+    const failed = `${this.prefix}/history${filtersToQuery({
+      ...NO_FILTERS,
+      result: "failed",
+    })}`;
+    const failedTitle = "Show the failed notifications";
+    const tiles: [string, string | number, string?, string?][] = [
       ["Receivers", `${data.available}/${data.total}`],
       [
         "Notifications per " + h.rate_unit,
@@ -97,8 +147,13 @@ export class ComSystemDashboard extends LitElement {
           ? "History is full but covers less than one whole hour."
           : undefined,
       ],
-      ["Notification success", pct(h.notification_success_rate)],
-      ["Receiver success", pct(h.receiver_success_rate)],
+      [
+        "Notification success",
+        pct(h.notification_success_rate),
+        failedTitle,
+        failed,
+      ],
+      ["Receiver success", pct(h.receiver_success_rate), failedTitle, failed],
       ["Filtered by condition", pct(h.stopped_by_condition_rate)],
     ];
     const pending = data.pending_discoveries;
@@ -120,14 +175,7 @@ export class ComSystemDashboard extends LitElement {
         }
       </div>
       <div class="tiles">
-        ${tiles.map(
-          ([label, value, title]) => html`
-            <div class="card" title=${title ?? ""}>
-              <div class="value">${this.renderValue(value)}</div>
-              <div class="muted">${label}</div>
-            </div>
-          `,
-        )}
+        ${tiles.map((tile) => this.renderTile(...tile))}
       </div>
     `;
   }

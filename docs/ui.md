@@ -26,6 +26,9 @@ An overview of the receivers and of the [history](history.md):
 
 The history figures show **–** while the history is empty.
 
+**Notification success** and **Receiver success** link to the
+[Recent](#recent) page, filtered to the failed notifications.
+
 When sources are waiting to be added, an alert at the top of the page says
 how many, with a link to **Review in Devices & services**, as on the
 Receivers page.
@@ -91,6 +94,23 @@ notification action, the receivers table gains a **Response** column that
 shows the action on the row of the receiver that sent it, with any reply
 text, the person who responded and the time. A response from a receiver that
 is no longer listed is shown under the message.
+
+The list can be filtered. The choices are those found in the history.
+
+- **Receiver**: notifications with a result for that receiver, whatever the
+  result was.
+- **Target**: notifications where a receiver was included for that area or
+  person, or by **All Areas** or **Everyone**, as in the **Why** column. A
+  notification sent to Everyone is therefore listed under **Everyone**, not
+  under each person; the same goes for areas and All Areas.
+- **Overall result**: **Failed** when any receiver failed, otherwise
+  **Success** (including skipped receivers, or none at all), as counted for
+  **Notification success** on the dashboard.
+
+The filters combine, and **Receiver** and **Target** must match the same
+receiver. A listed notification still shows all of its receivers. The
+filters are kept in the page's address (`receiver`, `target` and `result`
+query parameters), so a filtered list can be bookmarked or linked to.
 
 A notification whose targets matched no receiver (for example after the
 receivers it was meant for were removed) is listed with a warning in place

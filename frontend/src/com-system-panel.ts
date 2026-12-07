@@ -230,6 +230,7 @@ export class ComSystemPanel extends LitElement {
               ? html`<com-system-test .hass=${this.hass}></com-system-test>`
               : html`<com-system-dashboard
                   .hass=${this.hass}
+                  .prefix=${prefix}
                 ></com-system-dashboard>`;
     return html`
       <div class=${this.narrow ? "toolbar narrow" : "toolbar"}>
