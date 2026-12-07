@@ -12,7 +12,7 @@
           "device_use": "Device use"
         },
         "data_description": {
-          "device_use": "Mobile apps only. Personal devices are reached through their person. Shared devices (such as a wall tablet) are never reached by a person, only by area or by name. You can change this later."
+          "device_use": "Personal devices are reached through their person. Shared devices (such as a wall tablet) are never reached by a person, only by area or by name. You can change this later."
         }
       },
       "reconfigure": {
