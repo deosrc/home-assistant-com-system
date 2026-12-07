@@ -236,7 +236,8 @@ records the conventions and how things work as built.
   default, the source of truth for
   enabled) and the read-only `notification_receiver` entity
   (`notification_receiver.py`, subclasses `EventEntity`; event types
-  `delivered`, `failed`, `skipped`). The switch has `EntityCategory.CONFIG`. All derive from `ReceiverEntity`
+  `delivered`, `failed`, `skipped`). The switch has
+  `EntityCategory.CONFIG`. All derive from `ReceiverEntity`
   (`entity.py`), which builds the device (`(com_system, entry_id)`), or
   attaches to the source device returned by
   `ReceiverType.source_device_identifiers`, and registers the entity in
