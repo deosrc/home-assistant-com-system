@@ -442,6 +442,152 @@ describe("receivers switch", () => {
   });
 });
 
+describe("recent notification filters", () => {
+  const result = (
+    entry_id: string,
+    name: string,
+    outcome: string,
+    reasons: object[],
+  ) => ({
+    entry_id,
+    name,
+    type: "Custom",
+    result: outcome,
+    reason: null,
+    warnings: [],
+    reasons,
+  });
+  const record = (id: string, results: object[]) => ({
+    id,
+    time: "2026-11-11T10:00:00+00:00",
+    notification: { title: id, message: "m" },
+    results,
+  });
+  const RECORDS = [
+    record("Mixed", [
+      result("e1", "Office", "delivered", [{ kind: "area", id: "office" }]),
+      result("e2", "Phone", "failed", [
+        { kind: "person", id: "person.alice" },
+      ]),
+    ]),
+    record("Fine", [
+      result("e1", "Office", "skipped", [{ kind: "all_areas" }]),
+    ]),
+    record("Nobody", []),
+  ];
+
+  async function open(query = "") {
+    history.replaceState(null, "", `/com-system/history${query}`);
+    const { hass, callWS } = makeHass();
+    const base = callWS.getMockImplementation()!;
+    callWS.mockImplementation(async (msg: { type: string }) =>
+      msg.type === "com_system/history/list"
+        ? { notifications: RECORDS }
+        : base(msg),
+    );
+    const panel = await mount("/history", hass);
+    const view = panel.shadowRoot!.querySelector("com-system-history")!;
+    await settle(view);
+    const root = view.shadowRoot!;
+    const titles = () =>
+      [...root.querySelectorAll(".entry .head strong")].map(
+        (e) => e.textContent,
+      );
+    const select = (name: string) =>
+      root.querySelector<HTMLSelectElement>(`select[name=${name}]`)!;
+    const choose = async (name: string, value: string) => {
+      select(name).value = value;
+      select(name).dispatchEvent(new Event("change"));
+      await settle(view);
+    };
+    const options = (name: string) =>
+      [...select(name).querySelectorAll("option")].map((o) =>
+        o.textContent!.trim(),
+      );
+    return { view, root, titles, select, choose, options };
+  }
+
+  it("offers the receivers and targets found in the history", async () => {
+    const { titles, options } = await open();
+    expect(titles()).toEqual(["Mixed", "Fine", "Nobody"]);
+    expect(options("receiver")).toEqual(["Any", "Office", "Phone"]);
+    expect(options("target")).toEqual(["Any", "All Areas", "Office", "Alice"]);
+    expect(options("result")).toEqual(["Any", "Success", "Failed"]);
+  });
+
+  it("filters by receiver, target and overall result", async () => {
+    const { view, root, titles, choose } = await open();
+    await choose("receiver", "e1");
+    expect(titles()).toEqual(["Mixed", "Fine"]);
+    expect(location.search).toBe("?receiver=e1");
+    // The overall result is the notification's, not the receiver's.
+    await choose("result", "failed");
+    expect(titles()).toEqual(["Mixed"]);
+    // The receiver and target must match the same result.
+    await choose("target", "person:person.alice");
+    expect(titles()).toEqual([]);
+    expect(root.textContent).toContain("No notifications match the filters.");
+
+    root.querySelector<HTMLButtonElement>("button.clear")!.click();
+    await settle(view);
+    expect(titles()).toEqual(["Mixed", "Fine", "Nobody"]);
+    expect(location.search).toBe("");
+    expect(root.querySelector(".summary")).toBeNull();
+
+    // No failures, including no receivers at all, is a success.
+    await choose("result", "success");
+    expect(titles()).toEqual(["Fine", "Nobody"]);
+    expect(root.textContent!.replace(/\s+/g, " ")).toContain(
+      "Showing 2 of 3 notifications.",
+    );
+  });
+
+  it("starts from the filters in the URL and follows it", async () => {
+    const { view, titles, select } = await open(
+      "?target=area%3Aoffice&result=failed",
+    );
+    expect(titles()).toEqual(["Mixed"]);
+    expect(select("target").value).toBe("area:office");
+    expect(select("result").value).toBe("failed");
+
+    // As when the Recent tab is chosen again.
+    history.pushState(null, "", "/com-system/history");
+    window.dispatchEvent(new CustomEvent("location-changed"));
+    await settle(view);
+    expect(titles()).toEqual(["Mixed", "Fine", "Nobody"]);
+    expect(select("target").value).toBe("");
+    expect(select("result").value).toBe("");
+  });
+
+  it("keeps showing a filter that nothing in history matches", async () => {
+    const { titles, select } = await open("?receiver=gone&target=area%3Aattic");
+    expect(titles()).toEqual([]);
+    expect(select("receiver").value).toBe("gone");
+    expect(select("target").value).toBe("area:attic");
+  });
+
+  it("is linked from the dashboard's success figures", async () => {
+    const { hass } = makeHass();
+    const panel = await mount("", hass);
+    const view = panel.shadowRoot!.querySelector("com-system-dashboard")!;
+    await settle(view);
+    const links = [
+      ...view.shadowRoot!.querySelectorAll<HTMLAnchorElement>("a.card"),
+    ];
+    expect(links.map((a) => a.querySelector(".muted")!.textContent)).toEqual([
+      "Notification success",
+      "Receiver success",
+    ]);
+    expect(links[0].getAttribute("href")).toBe(
+      "/com-system/history?result=failed",
+    );
+    links[0].click();
+    expect(location.pathname + location.search).toBe(
+      "/com-system/history?result=failed",
+    );
+  });
+});
+
 describe("panel layout", () => {
   it("puts the tabs in a bottom bar when narrow", async () => {
     const { hass } = makeHass();

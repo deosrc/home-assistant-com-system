@@ -566,6 +566,15 @@ records the conventions and how things work as built.
   decorators). The build is one ES module and the HMR client is imported
   only when the mode is `development`. Commands: `npm run lint`,
   `npm test`, `npm run build` in `frontend/`; `scripts/develop` for hot reload.
+- The Recent page's filters (`history-filters.ts`) are applied in the panel
+  to the whole history, which is capped, so `history/list` takes no filter
+  arguments. They live in the URL query (`receiver` is an entry id, `target`
+  is `area:<id>`, `person:<entity id>`, `everyone` or `all_areas`, `result`
+  is `success` or `failed`); the view re-reads it on `location-changed` and
+  `popstate` and writes it with `replaceState`. The dashboard's success tiles
+  link to `?result=failed`. A failed notification is defined as in
+  `NotificationHistory.async_stats`; keep the two in step. Targets come from
+  each result's `reasons`, as the call's own targets are not recorded.
 - Strings live in `strings.json`; `translations/en.json` is a copy and must
   be kept in step.
 - `hacs.json` records the minimum Home Assistant version; keep it in step

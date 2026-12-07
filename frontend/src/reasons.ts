@@ -28,6 +28,39 @@ export const reasonStyles = css`
 
 const ORDER = { all_areas: 0, area: 1, everyone: 2, person: 3, receiver: 4 };
 
+/** The name, icon and badge position of one reason. */
+export function describeReason(hass: HomeAssistant, reason: MatchReason) {
+  const id = reason.id ?? "";
+  switch (reason.kind) {
+    case "all_areas":
+      return {
+        order: ORDER.all_areas,
+        icon: "mdi:texture-box",
+        name: "All Areas",
+      };
+    case "everyone":
+      return {
+        order: ORDER.everyone,
+        icon: "mdi:account-group",
+        name: "Everyone",
+      };
+    case "area":
+      return {
+        order: ORDER.area,
+        icon: "mdi:texture-box",
+        name: hass.areas?.[id]?.name ?? id,
+      };
+    case "person":
+      return {
+        order: ORDER.person,
+        icon: "mdi:account",
+        name: hass.states[id]?.attributes?.friendly_name ?? id,
+      };
+    default:
+      return { order: ORDER.receiver, icon: "mdi:bell-ring", name: "Named" };
+  }
+}
+
 /**
  * Why a receiver was included, as badges: "All Areas" or "Everyone" when
  * those choices matched it, otherwise the area and person it is linked to
@@ -42,41 +75,7 @@ export function renderReasons(
     return html`<span class="muted">None</span>`;
   }
   const badges = reasons
-    .map((r) => {
-      const id = r.id ?? "";
-      switch (r.kind) {
-        case "all_areas":
-          return {
-            order: ORDER.all_areas,
-            icon: "mdi:texture-box",
-            name: "All Areas",
-          };
-        case "everyone":
-          return {
-            order: ORDER.everyone,
-            icon: "mdi:account-group",
-            name: "Everyone",
-          };
-        case "area":
-          return {
-            order: ORDER.area,
-            icon: "mdi:texture-box",
-            name: hass.areas?.[id]?.name ?? id,
-          };
-        case "person":
-          return {
-            order: ORDER.person,
-            icon: "mdi:account",
-            name: hass.states[id]?.attributes?.friendly_name ?? id,
-          };
-        default:
-          return {
-            order: ORDER.receiver,
-            icon: "mdi:bell-ring",
-            name: "Named",
-          };
-      }
-    })
+    .map((r) => describeReason(hass, r))
     .sort(
       (a, b) =>
         a.order - b.order ||
