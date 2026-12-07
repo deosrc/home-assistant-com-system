@@ -194,11 +194,13 @@ records the conventions and how things work as built.
   `persons_with_entity` for the tracker (first by entity id). People are
   none when shared, else the linked person (the type has
   `supports_people = False`, so there is no people option and a stored one
-  is ignored). `select.py` is the `audience` select (`personal`/`shared`,
-  mobile app receivers only, `RestoreEntity`, the source of truth; the
-  default is personal if a person is linked, else shared). Until it is loaded
-  `audience_of` infers the default. The panel does not show or edit it: it is
-  changed on the entity. Platforms are `PLATFORMS` in `__init__.py`.
+  is ignored). The `device_use` option (`personal`/`shared`, mobile app
+  receivers only) is asked for when the receiver is added (the `confirm`
+  step) and in the options flow, which shows the inferred value when unset.
+  `audience_of` reads it; unset, the default is personal if a person is
+  linked, else shared. It used to be a `select` entity;
+  `async_migrate_device_use_select` (called from `async_setup_entry`) copies
+  its restored state into the option and removes the entity.
 - `webostv.py` and `WebOSTVReceiverType` (an `EntryReceiverType`): delivery
   calls `notify.<slugify(config entry title)>` (the legacy notify platform
   the integration loads by discovery, named from the title at setup time)
@@ -234,8 +236,7 @@ records the conventions and how things work as built.
   default, the source of truth for
   enabled) and the read-only `notification_receiver` entity
   (`notification_receiver.py`, subclasses `EventEntity`; event types
-  `delivered`, `failed`, `skipped`). The switch and the mobile app select
-  have `EntityCategory.CONFIG`. All derive from `ReceiverEntity`
+  `delivered`, `failed`, `skipped`). The switch has `EntityCategory.CONFIG`. All derive from `ReceiverEntity`
   (`entity.py`), which builds the device (`(com_system, entry_id)`), or
   attaches to the source device returned by
   `ReceiverType.source_device_identifiers`, and registers the entity in
