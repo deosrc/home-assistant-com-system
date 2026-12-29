@@ -246,7 +246,7 @@ Notes:
 
 - HACS-compatible custom integration (`hacs.json`, `manifest.json`).
 - UI config flow; no YAML-only configuration.
-- Tests with `pytest-homeassistant-custom-component`.
+- Tests with `pytest-homeassistant`.
 - CI via GitHub Actions: hassfest, HACS validation, lint, tests.
 - Follow Home Assistant developer docs and current core integration quality
   practices.

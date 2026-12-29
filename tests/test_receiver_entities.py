@@ -1,6 +1,6 @@
 """Tests for the receiver entities: enabled switch and receiver entity."""
 
-from pytest_homeassistant_custom_component.common import (
+from pytest_homeassistant.common import (
     MockConfigEntry,
     mock_restore_cache,
 )

@@ -1,7 +1,7 @@
 """Tests for mobile app receivers: person link, personal/shared, delivery."""
 
 import pytest
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.com_system.const import (
     CONF_DEVICE_USE,
@@ -202,7 +202,7 @@ async def test_options_flow_sets_device_use(hass: HomeAssistant) -> None:
 
 async def test_old_select_is_migrated(hass: HomeAssistant) -> None:
     """The former Device use select is removed and its choice kept."""
-    from pytest_homeassistant_custom_component.common import mock_restore_cache
+    from pytest_homeassistant.common import mock_restore_cache
 
     await _setup_hub(hass)
     _phone(hass)

@@ -146,7 +146,7 @@ def async_migrate_device_use_select(hass: HomeAssistant, entry: ConfigEntry) -> 
     )
     if entity_id is None:
         return
-    state = restore_state.async_get(hass).last_states.get(entity_id)
+    state = restore_state.async_get(hass).async_get_stored_state(entity_id)
     if (
         CONF_DEVICE_USE not in entry.options
         and state is not None

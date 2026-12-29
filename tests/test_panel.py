@@ -1,7 +1,7 @@
 """Tests for the admin-only panel and its websocket commands."""
 
 import pytest
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.com_system.const import (
     CONF_ENTRY_TYPE,
