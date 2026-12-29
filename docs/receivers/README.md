@@ -28,11 +28,11 @@ detected:
 
 | Type | One receiver for each |
 | --- | --- |
-| Mobile app | registered mobile app device |
-| Alexa Media Player | Echo device (only if the integration is installed) |
-| Persistent notification | Home Assistant (a single receiver) |
-| Pushover | device (target) of a Pushover account |
-| webOS TV | webOS TV config entry |
+| [Mobile app](mobile-app.md) | registered mobile app device |
+| [Alexa Media Player](alexa-media-player.md) | Echo device (only if the integration is installed) |
+| [Persistent notification](persistent-notification.md) | Home Assistant (a single receiver) |
+| [Pushover](pushover.md) | device (target) of a Pushover account |
+| [webOS TV](webostv.md) | webOS TV config entry |
 | [Android Auto vehicle](android-auto.md) | vehicle a phone is connected to (only offered while connected) |
 | Music Assistant | Music Assistant player |
 
