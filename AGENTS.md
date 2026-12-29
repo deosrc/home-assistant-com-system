@@ -124,9 +124,9 @@ records the conventions and how things work as built.
   up at use time.
 - `builtin_types.py`: the seven built-in types (mobile app, Android Auto,
   Alexa Media Player, persistent notification, Pushover, webOS TV, Music
-  Assistant), registered in `async_setup`. They have detection; delivery is added by
-  each type's own feature (the persistent notification, mobile app,
-  Pushover, webOS TV and Alexa Media Player types have it).
+  Assistant), registered in `async_setup`. They have detection; delivery is
+  added by each type's own feature (the persistent notification, mobile
+  app, Pushover, webOS TV and Alexa Media Player types have it).
   `PersistentNotificationReceiverType.async_deliver` calls
   `persistent_notification.create` (blocking) with `message` and, when
   given, `title`, and, without a `tag`, no `notification_id`: HA then generates

@@ -13,9 +13,9 @@ default:
 
 | Sensor | Needed | Why |
 | --- | --- | --- |
-| **Android Auto** | Always | Tells Com System when the phone is connected to a vehicle |
-| **Car name** | If your car reports one | Names the vehicle. Many cars do not report it |
-| **Wi-Fi connection** | If there is no car name | Its network name names the vehicle (wireless Android Auto) |
+| **Android Auto** | Always | Shows the phone is in a vehicle |
+| **Car name** | If your car reports one | Names the vehicle |
+| **Wi-Fi connection** | If no car name | Its network names the vehicle |
 
 The **Wi-Fi connection** sensor can only read the network name when the app
 has the location permission. In Android's settings for the app, set
