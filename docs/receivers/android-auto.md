@@ -44,8 +44,13 @@ device to use area targets. See [Receivers](README.md#people-and-areas) and
 ## Supported content
 
 The same as [mobile app](mobile-app.md#supported-content) receivers.
-The `data` block is keyed `android_auto`. `car_ui` is on unless the
-notification sets it to false, so the notification is shown in Android Auto.
+The `data` block is keyed `android_auto`.
+
+A vehicle only takes notifications meant for Android Auto: set `car_ui` to
+true. Without it the notification is skipped for the vehicle, with the
+reason in the result. The [Test](../ui.md#test) preview shows this too, but
+it does not apply a channel's defaults, so a channel that sets `car_ui` shows
+the vehicle as skipped there even though a real send reaches it.
 
 ## Behaviour
 

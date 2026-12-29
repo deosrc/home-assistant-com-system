@@ -35,6 +35,8 @@ ANDROID_AUTO_SUFFIX = "_android_auto"
 CAR_NAME_SUFFIX = "_car_name"
 WIFI_SUFFIX = "_wifi_connection"
 
+REASON_NO_CAR_UI = "Only notifications with Car UI are sent to a vehicle"
+
 # States that carry no value. Android reports ``<unknown ssid>`` when the app
 # lacks the location permission that reading the Wi-Fi name needs.
 _NO_VALUE = {
@@ -145,23 +147,41 @@ def has_android_phone(hass: HomeAssistant) -> bool:
     return bool(android_entries(hass))
 
 
+def phones_in_vehicle(hass: HomeAssistant, receiver: Receiver) -> list[str]:
+    """Return the device ids of the phones connected to the receiver's vehicle."""
+    return [
+        device_id
+        for device_id, vehicle in connected_phones(hass).items()
+        if slugify(vehicle) == receiver.source_id
+    ]
+
+
+def android_auto_skip_reason(
+    hass: HomeAssistant, receiver: Receiver, notification: Mapping[str, Any]
+) -> str | None:
+    """Return why a notification does not apply to the vehicle, or None.
+
+    A vehicle only takes notifications for Android Auto (``car_ui``), and only
+    while a phone is connected to it.
+    """
+    if notification.get("car_ui") is not True:
+        return REASON_NO_CAR_UI
+    if not phones_in_vehicle(hass, receiver):
+        return f"No phone is connected to {receiver.name}"
+    return None
+
+
 async def async_deliver_android_auto(
     hass: HomeAssistant, receiver: Receiver, notification: Mapping[str, Any]
 ) -> list[str]:
     """Send the notification to each phone connected to the vehicle.
 
-    Delivery is the mobile app's, with the phone as the source, and the
-    notification is shown in Android Auto (``car_ui``) unless it says
-    otherwise.
+    Delivery is the mobile app's, with the phone as the source. The
+    notification has ``car_ui`` (see ``android_auto_skip_reason``).
     """
-    phones = [
-        device_id
-        for device_id, vehicle in connected_phones(hass).items()
-        if slugify(vehicle) == receiver.source_id
-    ]
+    phones = phones_in_vehicle(hass, receiver)
     if not phones:
         raise ReceiverSkipped(f"No phone is connected to {receiver.name}")
-    notification = {"car_ui": True, **notification}
     warnings: list[str] = []
     errors: list[str] = []
     for device_id in sorted(phones):

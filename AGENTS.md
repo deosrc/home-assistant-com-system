@@ -212,8 +212,10 @@ records the conventions and how things work as built.
   entries); the detector also tracks the Android Auto sensors' state changes.
   Delivery calls `async_deliver_mobile_app` for each connected phone matching
   the vehicle (a copy of the receiver with the phone's device id as
-  `source_id`), with `car_ui` defaulting to true, and raises
-  `ReceiverSkipped` when no phone matches. `supports_people` is False.
+  `source_id`), and raises `ReceiverSkipped` when no phone matches. Its
+  `skip_reason` (the generic `ReceiverType.skip_reason` hook, called by the
+  dispatcher after the conditions and by the preview) skips a notification
+  without `car_ui: true` and one with no connected phone. `supports_people` is False.
   The SSID is `<unknown ssid>` without the app's location permission; that is
   ignored like `unavailable`.
   The wired `connection_type` values are a guess; confirm on a real phone.

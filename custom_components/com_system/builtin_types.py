@@ -17,6 +17,7 @@ from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import device_registry as dr
 
 from .android_auto import (
+    android_auto_skip_reason,
     async_deliver_android_auto,
     detect_vehicles,
     has_android_phone,
@@ -387,6 +388,12 @@ class AndroidAutoReceiverType(ReceiverType):
     def is_source_available(self, hass: HomeAssistant, receiver: Receiver) -> bool:
         """Return whether any Android phone is registered."""
         return has_android_phone(hass)
+
+    def skip_reason(
+        self, hass: HomeAssistant, receiver: Receiver, notification: Mapping[str, Any]
+    ) -> str | None:
+        """Skip unless the notification has Car UI and a phone is connected."""
+        return android_auto_skip_reason(hass, receiver, notification)
 
     async def async_deliver(
         self, hass: HomeAssistant, receiver: Receiver, notification: Mapping[str, Any]

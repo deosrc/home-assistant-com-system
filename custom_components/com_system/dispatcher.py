@@ -93,6 +93,8 @@ async def _deliver(
         return ReceiverResult(
             receiver, receiver_type.name, RESULT_SKIPPED, outcome.reason
         )
+    if reason := receiver_type.skip_reason(hass, receiver, notification):
+        return ReceiverResult(receiver, receiver_type.name, RESULT_SKIPPED, reason)
     if message_for(receiver_type, notification) is None:
         return ReceiverResult(
             receiver, receiver_type.name, RESULT_SKIPPED, REASON_NO_MESSAGE
