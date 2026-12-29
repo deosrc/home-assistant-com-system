@@ -79,9 +79,10 @@ How each type handles them:
 
 ## Mobile app fields
 
-Four typed fields are for mobile app notifications; `tag` is also
-supported by persistent notifications. A receiver type that does not support
-a field drops it with a warning.
+Four typed fields are for mobile app notifications. The
+[Android Auto vehicle](receivers/android-auto.md) receiver takes them too,
+and `tag` is also supported by persistent notifications. A receiver type
+that does not support a field drops it with a warning.
 
 - `click_action`: a URL or Home Assistant path (such as `/lovelace/cameras`)
   opened when the notification is tapped.

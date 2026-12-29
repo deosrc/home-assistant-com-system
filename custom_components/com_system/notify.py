@@ -312,7 +312,7 @@ SERVICE_DESCRIPTION: dict[str, Any] = {
             "description": (
                 "What happens when the notification is tapped: a URL or a "
                 "Home Assistant path such as /lovelace/cameras. Mobile apps "
-                "only."
+                "and Android Auto vehicles only."
             ),
             "example": "/lovelace/cameras",
             "selector": {"text": None},
@@ -322,7 +322,7 @@ SERVICE_DESCRIPTION: dict[str, Any] = {
             "description": (
                 "Buttons on the notification. Pressing one fires the "
                 "com_system_action event. An action with a URI opens it "
-                "instead. Mobile apps only."
+                "instead. Mobile apps and Android Auto vehicles only."
             ),
             "selector": {
                 "object": {
@@ -353,14 +353,18 @@ SERVICE_DESCRIPTION: dict[str, Any] = {
             "description": (
                 "Notifications with the same tag replace each other. On mobile "
                 "apps the tag can also be used to clear a notification. "
-                "Supported by mobile apps and persistent notifications."
+                "Supported by mobile apps, Android Auto vehicles and persistent "
+                "notifications."
             ),
             "example": "front-door",
             "selector": {"text": None},
         },
         ATTR_CAR_UI: {
             "name": "Car UI",
-            "description": ("Show the notification in Android Auto. Mobile apps only."),
+            "description": (
+                "Show the notification in Android Auto. Mobile apps and "
+                "Android Auto vehicles only."
+            ),
             "selector": {"boolean": None},
         },
         ATTR_DATA: {
