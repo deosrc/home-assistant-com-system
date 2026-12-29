@@ -7,5 +7,9 @@ pytest-homeassistant-custom-component==0.13.375
 # Needed by the frontend and panel_custom dependencies of the integration.
 # Pin to the version Home Assistant 2026.10.4 requires.
 home-assistant-frontend==20260930.5
+# The newer habluetooth releases lack what the test plugin patches
+# (``habluetooth.util.recover_adapter``), so every test errors. Remove the
+# pin when the plugin supports them.
+habluetooth==7.1.2
 debugpy
 ruff
