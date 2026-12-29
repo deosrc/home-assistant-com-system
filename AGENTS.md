@@ -122,9 +122,9 @@ records the conventions and how things work as built.
   other built-in type's own feature implements it.
   `associated_people(hass, receiver)` takes `hass` so a type can look people
   up at use time.
-- `builtin_types.py`: the six built-in types (mobile app, Alexa Media
-  Player, persistent notification, Pushover, webOS TV, Music Assistant),
-  registered in `async_setup`. They have detection; delivery is added by
+- `builtin_types.py`: the seven built-in types (mobile app, Android Auto,
+  Alexa Media Player, persistent notification, Pushover, webOS TV, Music
+  Assistant), registered in `async_setup`. They have detection; delivery is added by
   each type's own feature (the persistent notification, mobile app,
   Pushover, webOS TV and Alexa Media Player types have it).
   `PersistentNotificationReceiverType.async_deliver` calls
@@ -201,6 +201,20 @@ records the conventions and how things work as built.
   linked, else shared. It used to be a `select` entity;
   `async_migrate_device_use_select` (called from `async_setup_entry`) copies
   its restored state into the option and removes the entity.
+- `android_auto.py` and `AndroidAutoReceiverType` (a `ReceiverType`, one
+  receiver per vehicle, source id `slugify(vehicle)`): a vehicle is identified
+  from the Android phones' companion app sensors found through the entity
+  registry by unique id suffix (`_android_auto`, `_car_name`,
+  `_wifi_connection`). `vehicle_of` returns, while the phone's Android Auto
+  binary sensor is on, the car name sensor value, else the Wi-Fi SSID (not for
+  a wired `connection_type`), else None (nothing discovered). Detection
+  returns the vehicles phones are connected to now (receivers then persist as
+  entries); the detector also tracks the Android Auto sensors' state changes.
+  Delivery calls `async_deliver_mobile_app` for each connected phone matching
+  the vehicle (a copy of the receiver with the phone's device id as
+  `source_id`), with `car_ui` defaulting to true, and raises
+  `ReceiverSkipped` when no phone matches. `supports_people` is False.
+  The wired `connection_type` values are a guess; confirm on a real phone.
 - `webostv.py` and `WebOSTVReceiverType` (an `EntryReceiverType`): delivery
   calls `notify.<slugify(config entry title)>` (the legacy notify platform
   the integration loads by discovery, named from the title at setup time)

@@ -16,8 +16,14 @@ from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import device_registry as dr
 
+from .android_auto import (
+    async_deliver_android_auto,
+    detect_vehicles,
+    has_android_phone,
+)
 from .const import (
     RECEIVER_TYPE_ALEXA_MEDIA,
+    RECEIVER_TYPE_ANDROID_AUTO,
     RECEIVER_TYPE_MOBILE_APP,
     RECEIVER_TYPE_MUSIC_ASSISTANT,
     RECEIVER_TYPE_PERSISTENT_NOTIFICATION,
@@ -363,6 +369,32 @@ class WebOSTVReceiverType(EntryReceiverType):
         return await async_deliver_webostv(hass, receiver, notification)
 
 
+class AndroidAutoReceiverType(ReceiverType):
+    """One receiver per vehicle, delivering to the phone connected to it."""
+
+    type_id = RECEIVER_TYPE_ANDROID_AUTO
+    name = "Android Auto vehicle"
+    discoverable = True
+    # What the mobile app takes, minus what only makes sense on a phone.
+    capabilities = MobileAppReceiverType.capabilities
+    # A vehicle is shared, and which phone is connected changes.
+    supports_people = False
+
+    async def async_detect(self, hass: HomeAssistant) -> list[DiscoveryCandidate]:
+        """Return a candidate for each vehicle a phone is connected to."""
+        return detect_vehicles(hass)
+
+    def is_source_available(self, hass: HomeAssistant, receiver: Receiver) -> bool:
+        """Return whether any Android phone is registered."""
+        return has_android_phone(hass)
+
+    async def async_deliver(
+        self, hass: HomeAssistant, receiver: Receiver, notification: Mapping[str, Any]
+    ) -> list[str]:
+        """Deliver to each phone connected to the vehicle."""
+        return await async_deliver_android_auto(hass, receiver, notification)
+
+
 class MusicAssistantReceiverType(DeviceReceiverType):
     """One receiver per Music Assistant player."""
 
@@ -379,6 +411,7 @@ BUILTIN_RECEIVER_TYPES: tuple[type[ReceiverType], ...] = (
     PersistentNotificationReceiverType,
     PushoverReceiverType,
     WebOSTVReceiverType,
+    AndroidAutoReceiverType,
     MusicAssistantReceiverType,
 )
 

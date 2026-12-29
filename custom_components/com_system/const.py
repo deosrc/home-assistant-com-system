@@ -55,6 +55,7 @@ RECEIVER_TYPE_PERSISTENT_NOTIFICATION = "persistent_notification"
 RECEIVER_TYPE_PUSHOVER = "pushover"
 RECEIVER_TYPE_WEBOSTV = "webostv"
 RECEIVER_TYPE_MUSIC_ASSISTANT = "music_assistant"
+RECEIVER_TYPE_ANDROID_AUTO = "android_auto"
 
 # Keys of the discovery payload the hub passes to the discovery flow.
 CONF_DISCOVERY_TYPE = "receiver_type"

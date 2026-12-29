@@ -33,13 +33,14 @@ detected:
 | Persistent notification | Home Assistant (a single receiver) |
 | Pushover | device (target) of a Pushover account |
 | webOS TV | webOS TV config entry |
+| [Android Auto vehicle](android-auto.md) | vehicle a phone is connected to (only offered while connected) |
 | Music Assistant | Music Assistant player |
 
 Detection offers receivers. Sending is added as each type is built. So far
 [Persistent notification](persistent-notification.md),
 [mobile app](mobile-app.md), [Pushover](pushover.md),
-[webOS TV](webostv.md) and [Alexa Media Player](alexa-media-player.md)
-receivers send.
+[webOS TV](webostv.md), [Alexa Media Player](alexa-media-player.md)
+and [Android Auto vehicle](android-auto.md) receivers send.
 
 ### Deleting, disabling and removed devices
 

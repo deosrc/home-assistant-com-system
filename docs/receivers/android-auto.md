@@ -1,0 +1,50 @@
+# Android Auto vehicle receiver
+
+A vehicle receiver sends a notification to whichever phone is connected to
+Android Auto in that vehicle, so you can address the vehicle rather than a
+phone. It does not use another integration: it builds on the
+[mobile app](mobile-app.md) receivers of Android phones.
+
+## Setup
+
+In the Home Assistant companion app on each Android phone, enable these
+sensors (**Settings > Companion app > Manage sensors**). They are off by
+default:
+
+- **Android Auto** (required).
+- **Car name**, if your car reports one.
+- **Wi-Fi connection**, used when there is no car name.
+
+Com System offers a receiver for a vehicle when a phone connects to Android
+Auto, and it can tell which vehicle it is, in this order:
+
+1. The value of the phone's **Car name** sensor.
+2. The name of the Wi-Fi network the phone is on. With wireless Android Auto
+   this is the car's own network (for example `Android-Auto-7F2B`).
+
+If neither gives a value, no receiver is offered. A wired connection does not
+use the Wi-Fi name, because the phone is then on its usual network. Choose
+**Add** on the discovery under **Settings > Devices & services**.
+Phones connected to the same vehicle share one receiver. Connect a phone
+to the vehicle once to have it offered; the receiver is kept afterwards.
+
+A vehicle is shared, so it has no person: **Configure** has no people option
+and person targets never reach it. Assign an area to the receiver's entity or
+device to use area targets. See [Receivers](README.md#people-and-areas) and
+[Targets](../targets.md).
+
+## Supported content
+
+The same as [mobile app](mobile-app.md#supported-content) receivers.
+The `data` block is keyed `android_auto`. `car_ui` is on unless the
+notification sets it to false, so the notification is shown in Android Auto.
+
+## Behaviour
+
+Delivery goes to every Android phone connected to Android Auto in the
+vehicle, through that phone's `notify.mobile_app_*` action. If no phone is
+connected, the delivery is skipped, with the reason in the result. If it
+fails for some phones but not all, the failures are reported as warnings.
+
+The sensors are read when a notification is sent, so the receiver always
+uses the phone that is connected at that moment.
