@@ -35,8 +35,16 @@ ANDROID_AUTO_SUFFIX = "_android_auto"
 CAR_NAME_SUFFIX = "_car_name"
 WIFI_SUFFIX = "_wifi_connection"
 
-# States that carry no value.
-_NO_VALUE = {"", "unknown", "unavailable", "none", "<not connected>"}
+# States that carry no value. Android reports ``<unknown ssid>`` when the app
+# lacks the location permission that reading the Wi-Fi name needs.
+_NO_VALUE = {
+    "",
+    "unknown",
+    "unavailable",
+    "none",
+    "<not connected>",
+    "<unknown ssid>",
+}
 # ``connection_type`` values of a wired connection. The phone is then on its
 # usual Wi-Fi, so the SSID says nothing about the vehicle.
 _WIRED_HINTS = ("wired", "usb")

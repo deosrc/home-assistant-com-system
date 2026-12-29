@@ -121,8 +121,10 @@ async def test_unusable_values_are_ignored(hass: HomeAssistant) -> None:
     _phone(hass, car_name="unavailable")
     assert connected_phones(hass) == {"abc": "Android-Auto-7F2B"}
     _phone(hass, "def", "Other", ssid="<not connected>")
+    _phone(hass, "ghi", "Third", ssid="<unknown ssid>")
     assert detect_vehicles(hass)[0].source_id == CAR
     assert "def" not in connected_phones(hass)
+    assert "ghi" not in connected_phones(hass)
 
 
 async def test_wired_connection_does_not_use_ssid(hass: HomeAssistant) -> None:

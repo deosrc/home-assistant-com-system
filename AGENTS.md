@@ -214,6 +214,8 @@ records the conventions and how things work as built.
   the vehicle (a copy of the receiver with the phone's device id as
   `source_id`), with `car_ui` defaulting to true, and raises
   `ReceiverSkipped` when no phone matches. `supports_people` is False.
+  The SSID is `<unknown ssid>` without the app's location permission; that is
+  ignored like `unavailable`.
   The wired `connection_type` values are a guess; confirm on a real phone.
 - `webostv.py` and `WebOSTVReceiverType` (an `EntryReceiverType`): delivery
   calls `notify.<slugify(config entry title)>` (the legacy notify platform

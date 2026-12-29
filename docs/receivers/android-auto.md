@@ -11,9 +11,17 @@ In the Home Assistant companion app on each Android phone, enable these
 sensors (**Settings > Companion app > Manage sensors**). They are off by
 default:
 
-- **Android Auto** (required).
-- **Car name**, if your car reports one.
-- **Wi-Fi connection**, used when there is no car name.
+| Sensor | Needed | Why |
+| --- | --- | --- |
+| **Android Auto** | Always | Tells Com System when the phone is connected to a vehicle |
+| **Car name** | If your car reports one | Names the vehicle. Many cars do not report it |
+| **Wi-Fi connection** | If there is no car name | Its network name names the vehicle (wireless Android Auto) |
+
+The **Wi-Fi connection** sensor can only read the network name when the app
+has the location permission. In Android's settings for the app, set
+**Location** to **Allow all the time** and allow **Precise location**.
+Without it the sensor reads `<unknown ssid>`, which is ignored, so no vehicle
+is found.
 
 Com System offers a receiver for a vehicle when a phone connects to Android
 Auto, and it can tell which vehicle it is, in this order:
