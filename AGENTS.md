@@ -59,8 +59,8 @@ records the conventions and how things work as built.
 - Start Home Assistant: `scripts/develop` (or the **Start Home Assistant**
   task). Debug with the **Home Assistant: attach** launch config.
 - Test: `python3 -m pytest tests`. Tests use
-  `pytest-homeassistant-custom-component`; `tests/conftest.py` enables
-  custom integrations for every test.
+  `pytest-homeassistant`, Home Assistant's own test package, whose `hass`
+  fixture enables custom integrations.
 - Lint Python: `ruff check .` and `ruff format --check .` (format with
   `ruff format .`). Ruff is configured in `pyproject.toml`.
 - Lint Markdown: `npm run lint:md`.

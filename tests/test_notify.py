@@ -4,7 +4,7 @@ from unittest.mock import AsyncMock
 
 import pytest
 import voluptuous as vol
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.com_system.const import (
     CONF_ENTRY_TYPE,

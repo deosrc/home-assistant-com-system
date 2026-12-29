@@ -9,8 +9,8 @@ as a custom integration. See [PLAN.md](PLAN.md) for the design and
 Development happens in a devcontainer. Open the repository in VS Code and
 choose **Reopen in Container**. The container provides:
 
-- Python 3.14 with Home Assistant 2026.10.4 (the pinned minimum version),
-  `pytest-homeassistant-custom-component`, `debugpy` and `ruff`.
+- Python 3.14 with Home Assistant 2026.12.4 (the pinned minimum version),
+  `pytest-homeassistant`, `debugpy` and `ruff`.
 - Node.js (LTS) with `markdownlint-cli2` and the panel's build tools.
 - Ports 8123 (Home Assistant UI) and 5173 (panel dev server) forwarded.
 

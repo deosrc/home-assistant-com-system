@@ -1,7 +1,7 @@
 """Tests for per-receiver notification conditions."""
 
 import pytest
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.com_system.conditions import RawConditionSelector
 from custom_components.com_system.const import (
@@ -187,7 +187,7 @@ async def test_options_flow_rejects_invalid_and_keeps_people(
     assert entry.options[CONF_CONDITIONS] == ["{{ true }}"]
 
 
-def test_selector_returns_input_unchanged() -> None:
+async def test_selector_returns_input_unchanged(hass: HomeAssistant) -> None:
     value = [{"condition": "template", "value_template": TEMPLATE}]
     assert RawConditionSelector()(value) is value
     assert RawConditionSelector().serialize() == {"selector": {"condition": {}}}
