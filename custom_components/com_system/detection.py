@@ -23,8 +23,12 @@ from homeassistant.core import Event, HomeAssistant, callback
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.debounce import Debouncer
-from homeassistant.helpers.event import async_track_time_interval
+from homeassistant.helpers.event import (
+    async_track_state_change_event,
+    async_track_time_interval,
+)
 
+from .android_auto import android_auto_sensor_ids
 from .const import (
     CONF_DISCOVERY_TYPE,
     CONF_NAME,
@@ -53,6 +57,8 @@ class ReceiverDetector:
         self._hass = hass
         self._available: dict[str, bool] = {}
         self._unsubscribers: list[Callable[[], None]] = []
+        self._android_auto_unsub: Callable[[], None] | None = None
+        self._android_auto_ids: set[str] = set()
         self._debouncer = Debouncer(
             hass,
             _LOGGER,
@@ -78,6 +84,7 @@ class ReceiverDetector:
             self._unsubscribers.append(
                 self._hass.bus.async_listen(event_type, self._service_changed)
             )
+        self._track_android_auto()
         self._unsubscribers.append(
             async_track_time_interval(
                 self._hass,
@@ -97,17 +104,40 @@ class ReceiverDetector:
         for unsubscribe in self._unsubscribers:
             unsubscribe()
         self._unsubscribers.clear()
+        if self._android_auto_unsub is not None:
+            self._android_auto_unsub()
+            self._android_auto_unsub = None
         self._debouncer.async_shutdown()
 
     @callback
+    def _track_android_auto(self) -> None:
+        """Detect vehicles when a phone connects to Android Auto."""
+        if self._android_auto_unsub is not None:
+            self._android_auto_unsub()
+        entity_ids = android_auto_sensor_ids(self._hass)
+        self._android_auto_ids = set(entity_ids)
+        self._android_auto_unsub = async_track_state_change_event(
+            self._hass, entity_ids, self._android_auto_changed
+        )
+
+    @callback
+    def _android_auto_changed(self, event: Event) -> None:
+        self._debouncer.async_schedule_call()
+
+    @callback
     def _registry_updated(self, event: Event) -> None:
+        self._track_android_auto()
         self._debouncer.async_schedule_call()
 
     @callback
     def _entity_registry_updated(self, event: Event) -> None:
         """Script names come from their entities, so detect when one changes."""
-        if str(event.data.get("entity_id", "")).startswith("script."):
+        entity_id = str(event.data.get("entity_id", ""))
+        if entity_id.startswith("script."):
             self._debouncer.async_schedule_call()
+        elif entity_id.startswith("binary_sensor."):
+            # An Android Auto sensor may have been added or enabled.
+            self._track_android_auto()
 
     @callback
     def _service_changed(self, event: Event) -> None:

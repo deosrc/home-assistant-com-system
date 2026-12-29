@@ -137,8 +137,11 @@ The testing tool sends a test notification and shows what happens.
   shown as a warning in the result.
 - **Receivers** updates as you change the targets, without sending
   anything. Each matching receiver is `targeted`, or `skipped` with the
-  reason (it is disabled, or its [conditions](conditions.md) did not pass
-  or errored). The conditions are evaluated with the content in the form.
+  reason (it is disabled, its [conditions](conditions.md) did not pass or
+  errored, or the type does not take this content, such as an
+  [Android Auto vehicle](receivers/android-auto.md) without Car UI or with
+  no phone connected). The conditions are evaluated with the content in the
+  form.
 - **Send test** calls the [`notify.com_system` action](services.md), so it
   behaves exactly as an automation does, and may send real notifications.
   It is enabled once there is a message and a target, even if no receiver

@@ -87,19 +87,19 @@
         },
         "click_action": {
           "name": "Click action",
-          "description": "What happens when the notification is tapped: a URL or a Home Assistant path such as /lovelace/cameras. Mobile apps only."
+          "description": "What happens when the notification is tapped: a URL or a Home Assistant path such as /lovelace/cameras. Mobile apps and Android Auto vehicles only."
         },
         "actions": {
           "name": "Actions",
-          "description": "Buttons on the notification. Pressing one fires the com_system_action event. An action with a URI opens it instead. Mobile apps only."
+          "description": "Buttons on the notification. Pressing one fires the com_system_action event. An action with a URI opens it instead. Mobile apps and Android Auto vehicles only."
         },
         "tag": {
           "name": "Tag",
-          "description": "Notifications with the same tag replace each other. On mobile apps the tag can also be used to clear a notification. Supported by mobile apps and persistent notifications."
+          "description": "Notifications with the same tag replace each other. On mobile apps the tag can also be used to clear a notification. Supported by mobile apps, Android Auto vehicles and persistent notifications."
         },
         "car_ui": {
           "name": "Car UI",
-          "description": "Show the notification in Android Auto. Mobile apps only."
+          "description": "Show the notification in Android Auto. Mobile apps and Android Auto vehicles only."
         },
         "data": {
           "name": "Data",
@@ -133,19 +133,19 @@
         },
         "click_action": {
           "name": "Click action",
-          "description": "What happens when the notification is tapped: a URL or a Home Assistant path such as /lovelace/cameras. Mobile apps only."
+          "description": "What happens when the notification is tapped: a URL or a Home Assistant path such as /lovelace/cameras. Mobile apps and Android Auto vehicles only."
         },
         "actions": {
           "name": "Actions",
-          "description": "Buttons on the notification. Pressing one fires the com_system_action event. An action with a URI opens it instead. Mobile apps only."
+          "description": "Buttons on the notification. Pressing one fires the com_system_action event. An action with a URI opens it instead. Mobile apps and Android Auto vehicles only."
         },
         "tag": {
           "name": "Tag",
-          "description": "Notifications with the same tag replace each other. On mobile apps the tag can also be used to clear a notification. Supported by mobile apps and persistent notifications."
+          "description": "Notifications with the same tag replace each other. On mobile apps the tag can also be used to clear a notification. Supported by mobile apps, Android Auto vehicles and persistent notifications."
         },
         "car_ui": {
           "name": "Car UI",
-          "description": "Show the notification in Android Auto. Mobile apps only."
+          "description": "Show the notification in Android Auto. Mobile apps and Android Auto vehicles only."
         },
         "data": {
           "name": "Data",

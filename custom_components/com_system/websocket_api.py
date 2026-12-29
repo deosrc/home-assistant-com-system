@@ -303,11 +303,19 @@ async def ws_notify_preview(
                 requested,
             ),
         )
+        reason = outcome.reason
+        if outcome.passed:
+            receiver_type = registry.type_of(receiver)
+            reason = (
+                receiver_type.skip_reason(hass, receiver, notification)
+                if receiver_type
+                else None
+            )
         entries.append(
             describe(
                 receiver,
-                "targeted" if outcome.passed else "skipped",
-                outcome.reason,
+                "skipped" if reason else "targeted",
+                reason,
             )
         )
     entries += [describe(r, "skipped", REASON_DISABLED) for r in resolved.skipped]

@@ -112,6 +112,18 @@ class ReceiverType:
         """
         return None
 
+    def skip_reason(
+        self, hass: HomeAssistant, receiver: Receiver, notification: Mapping[str, Any]
+    ) -> str | None:
+        """Return why this notification does not apply to the receiver, or None.
+
+        Checked after the conditions and before delivery, and by the test
+        view's preview, so both agree. A reason makes the result skipped.
+        The default is None. ``notification`` is the content as given (a
+        channel's defaults are applied to sends but not to the preview).
+        """
+        return None
+
     async def async_detect(self, hass: HomeAssistant) -> list[DiscoveryCandidate]:
         """Return receivers that could be offered as discoveries."""
         return []

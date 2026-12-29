@@ -70,6 +70,7 @@ How each type handles them:
 | Type | `priority` | `image` |
 | --- | --- | --- |
 | [Mobile app](receivers/mobile-app.md) | Mapped | `data.image` |
+| [Android Auto vehicle](receivers/android-auto.md) | Mapped (as mobile app) | `data.image` |
 | [Pushover](receivers/pushover.md) | -1, 1 or 2 | Attachment (local file, not an entity) |
 | [webOS TV](receivers/webostv.md) | No | No (use `data.icon`) |
 | [Alexa Media Player](receivers/alexa-media-player.md) | No | No |
@@ -78,9 +79,10 @@ How each type handles them:
 
 ## Mobile app fields
 
-Four typed fields are for mobile app notifications; `tag` is also
-supported by persistent notifications. A receiver type that does not support
-a field drops it with a warning.
+Four typed fields are for mobile app notifications. The
+[Android Auto vehicle](receivers/android-auto.md) receiver takes them too,
+and `tag` is also supported by persistent notifications. A receiver type
+that does not support a field drops it with a warning.
 
 - `click_action`: a URL or Home Assistant path (such as `/lovelace/cameras`)
   opened when the notification is tapped.
@@ -100,7 +102,7 @@ default any of them.
 ## Receiver-specific data
 
 Anything else goes in `data`, an object **keyed by receiver type**. The key
-is the type's id: `mobile_app`, `pushover`, `webostv`, `alexa_media`,
+is the type's id: `mobile_app`, `android_auto`, `pushover`, `webostv`, `alexa_media`,
 `persistent_notification` or `custom` (scripts). Each receiver reads only
 its own block, so one notification can carry settings for several types:
 
